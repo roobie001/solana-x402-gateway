@@ -1,60 +1,115 @@
 # Solana x402 Micropayment Gateway
 
-A middleware gateway that enables pay-per-use API access using the x402 protocol on Solana. Any API endpoint can be wrapped to require a Solana micropayment before returning data.
+This repo demonstrates an HTTP 402 payment flow on Solana devnet. A frontend requests protected data, the gateway responds with payment instructions, the user pays with Phantom, and the request is retried with the transaction signature as proof.
 
-## How It Works
-
-1. Client calls a protected API endpoint
-2. Server returns `402 Payment Required` with payment instructions
-3. Client pays on Solana (devnet)
-4. Client retries with transaction signature in header
-5. Solana program verifies payment on-chain
-6. Server returns the actual data
+Built for Dev3pack 2026.
 
 ## Project Structure
 
+```text
 solana-x402-gateway/
-├── program/ # Solana smart contract (Rust/Anchor)
-├── gateway/ # Node.js middleware server
-└── frontend/ # Demo UI (Next.js)
+|-- frontend/               # Next.js demo UI
+|-- gateway/                # Express gateway and x402 middleware
+|-- program/                # Optional Anchor program
+|-- start.bat
+`-- start.sh
+```
 
 ## Tech Stack
 
-- Solana Devnet + Anchor framework
-- Rust for on-chain program
-- Node.js + Express for gateway middleware
-- Next.js for frontend demo
+- Frontend: Next.js 16, React 19, TypeScript, Tailwind CSS
+- Wallets: Solana Wallet Adapter, Phantom
+- Gateway: Express, TypeScript, `@solana/web3.js`
+- Network: Solana devnet
 
-## Contract Deployment
+## Flow
 
-- Program ID: (devnet — to be updated)
-- Network: Solana Devnet
+1. Client calls `GET /api/data`.
+2. Gateway returns `402 Payment Required` with recipient, amount, and network.
+3. Client sends `0.001 SOL` on devnet.
+4. Client retries `GET /api/data` with `X-Payment-Tx: <signature>`.
+5. Gateway verifies the transaction and returns premium data.
 
-## Setup Instructions
+## Quick Start
 
-### Prerequisites
-
-- Node.js v20+
-- Rust + Anchor CLI
-- Solana CLI
-
-### Run
+### Gateway
 
 ```bash
-git clone <your-repo-url>
-cd solana-x402-gateway
-cd gateway && npm install && npm run dev
-cd frontend && npm install && npm run dev
+cd gateway
+npm install
 ```
 
-## Demo Video
+Create `.env`:
 
-(coming soon)
+```env
+RECIPIENT_WALLET=your_devnet_wallet_address_here
+PORT=3001
+```
 
-## Live Demo
+Run:
 
-(coming soon)
+```bash
+npm run dev
+```
 
-## License
+### Frontend
 
-MIT
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## Endpoints
+
+### `GET /free`
+
+Returns free demo data with no payment required.
+
+### `GET /api/data`
+
+Without `X-Payment-Tx`, returns:
+
+```json
+{
+  "error": "Payment required",
+  "amount": "0.001",
+  "token": "SOL",
+  "network": "devnet",
+  "recipient": "..."
+}
+```
+
+With a valid transaction signature, returns premium demo data.
+
+## Frontend Notes
+
+- `frontend/app/page.tsx` is a client component.
+- Wallet adapters are instantiated only in the browser.
+- The UI is wrapped in both `WalletProvider` and `WalletModalProvider`.
+- The wallet button uses the Solana wallet adapter UI styles.
+
+## Scripts
+
+### Frontend
+
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+```
+
+### Gateway
+
+```bash
+npm run dev
+npm run build
+npm run start
+```
+
+## Current Demo Scope
+
+This pass is focused on frontend compilation and wallet connectivity for the demo. Gateway hardening and Anchor-level replay protection are intentionally left for a later pass.

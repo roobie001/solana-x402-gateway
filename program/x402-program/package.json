@@ -1,0 +1,22 @@
+{
+  "name": "x402-program",
+  "version": "0.1.0",
+  "description": "Solana x402 Payment Verification Program",
+  "main": "target/types/x402_program.ts",
+  "types": "target/types/x402_program.ts",
+  "scripts": {
+    "build": "anchor build",
+    "build:release": "anchor build --release",
+    "deploy": "anchor deploy",
+    "deploy:devnet": "anchor deploy --provider.cluster devnet",
+    "test": "anchor test"
+  },
+  "keywords": [
+    "solana",
+    "anchor",
+    "x402",
+    "payment"
+  ],
+  "author": "",
+  "license": "Apache-2.0"
+}
